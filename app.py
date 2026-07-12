@@ -1,18 +1,14 @@
 import csv
-from flask import Response
-from flask import Flask, render_template, request, redirect, session
-import sqlite3
-import csv
+from flask import Flask, render_template, request, redirect, session, Response as FlaskResponse
 import io
-
+from config import Config
+from models import db, Response, Admin
+from werkzeug.security import check_password_hash
 app = Flask(__name__)
-app.secret_key = "survey123"
+app.config.from_object(Config)
 
+db.init_app(app)
 
-def get_connection():
-    conn = sqlite3.connect("database/survey.db")
-    conn.row_factory = sqlite3.Row
-    return conn
 
 
 @app.route("/")
@@ -48,55 +44,27 @@ def submit():
     else:
         ip_address = request.remote_addr
 
-    conn = get_connection()
-
-    conn.execute("""
-    INSERT INTO responses
-    (
-        age_group,
-        gender,
-        occupation,
-        hobby,
-        sleep_hours,
-        exercise,
-        phone_type,
-        state,
-        district,
-        city,
-        pincode,
-        ip_address
+    response = Response(
+        age_group=age_group,
+        gender=gender,
+        occupation=occupation,
+        hobby=hobby,
+        sleep_hours=sleep_hours,
+        exercise=exercise,
+        phone_type=phone_type,
+        state=state,
+        district=district,
+        city=city,
+        pincode=pincode,
+        ip_address=ip_address
     )
 
-    VALUES
-    (?,?,?,?,?,?,?,?,?,?,?,?)
-    """,
-
-    (
-        age_group,
-        gender,
-        occupation,
-        hobby,
-        sleep_hours,
-        exercise,
-        phone_type,
-        state,
-        district,
-        city,
-        pincode,
-        ip_address
-    ))
-
-    conn.commit()
-
-    response_id = conn.execute(
-        "SELECT last_insert_rowid()"
-    ).fetchone()[0]
-
-    conn.close()
+    db.session.add(response)
+    db.session.commit()
 
     return render_template(
         "thankyou.html",
-        response_id=response_id
+        response_id=response.id
     )
 
 @app.route("/admin/login", methods=["GET", "POST"])
@@ -107,16 +75,9 @@ def admin_login():
         username = request.form["username"]
         password = request.form["password"]
 
-        conn = get_connection()
+        admin = Admin.query.filter_by(username=username).first()
 
-        admin = conn.execute(
-            "SELECT * FROM admins WHERE username=? AND password=?",
-            (username, password)
-        ).fetchone()
-
-        conn.close()
-
-        if admin:
+        if admin and check_password_hash(admin.password, password):
             session["admin"] = username
             return redirect("/admin")
 
@@ -131,13 +92,9 @@ def admin():
     if "admin" not in session:
         return redirect("/admin/login")
 
-    conn = get_connection()
-
-    responses = conn.execute(
-        "SELECT * FROM responses ORDER BY id DESC"
-    ).fetchall()
-
-    conn.close()
+    responses = Response.query.order_by(
+        Response.id.desc()
+    ).all()
 
     return render_template("admin.html", responses=responses)
 
@@ -147,13 +104,9 @@ def export():
     if "admin" not in session:
         return redirect("/admin/login")
 
-    conn = get_connection()
-
-    responses = conn.execute(
-        "SELECT * FROM responses ORDER BY id DESC"
-    ).fetchall()
-
-    conn.close()
+    responses = Response.query.order_by(
+        Response.id.desc()
+    ).all()
 
     output = io.StringIO()
 
@@ -179,25 +132,25 @@ def export():
     for row in responses:
 
         writer.writerow([
-            row["id"],
-            row["age_group"],
-            row["gender"],
-            row["occupation"],
-            row["hobby"],
-            row["sleep_hours"],
-            row["exercise"],
-            row["phone_type"],
-            row["state"],
-            row["district"],
-            row["city"],
-            row["pincode"],
-            row["ip_address"],
-            row["created_at"]
+            row.id,
+            row.age_group,
+            row.gender,
+            row.occupation,
+            row.hobby,
+            row.sleep_hours,
+            row.exercise,
+            row.phone_type,
+            row.state,
+            row.district,
+            row.city,
+            row.pincode,
+            row.ip_address,
+            row.created_at
         ])
 
     output.seek(0)
 
-    return Response(
+    return FlaskResponse(
         output.getvalue(),
         mimetype="text/csv",
         headers={
@@ -211,37 +164,6 @@ def logout():
     session.clear()
     return redirect("/")
 
-@app.route("/export")
-def export_csv():
-
-    if "admin" not in session:
-        return redirect("/admin/login")
-
-    conn = get_connection()
-
-    rows = conn.execute(
-        "SELECT * FROM responses ORDER BY id DESC"
-    ).fetchall()
-
-    conn.close()
-
-    def generate():
-
-        data = csv.writer
-
-        yield "ID,Age Group,Gender,Occupation,Hobby,Sleep Hours,Exercise,Phone Type,State,District,City,Pincode,IP Address,Created At\n"
-
-        for row in rows:
-
-            yield f"{row['id']},{row['age_group']},{row['gender']},{row['occupation']},{row['hobby']},{row['sleep_hours']},{row['exercise']},{row['phone_type']},{row['state']},{row['district']},{row['city']},{row['pincode']},{row['ip_address']},{row['created_at']}\n"
-
-    return Response(
-        generate(),
-        mimetype="text/csv",
-        headers={
-            "Content-Disposition":"attachment; filename=survey_responses.csv"
-        }
-    )
 
 if __name__ == "__main__":
     app.run(debug=True)
