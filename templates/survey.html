@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Insight Survey</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Insight Survey</h1>
+
+    <p class="subtitle">
+        Academic Lifestyle Survey
+    </p>
+
+    <div class="progress">
+        <div class="progress-bar"></div>
+    </div>
+
+    <form
+        action="/submit"
+        method="POST"
+        onsubmit="disableButton()">
+
+        <h3>Basic Information</h3>
+
+        <label>Age Group *</label>
+
+        <select name="age_group" required>
+
+            <option value="">Select</option>
+            <option>Below 18</option>
+            <option>18-25</option>
+            <option>26-35</option>
+            <option>36-50</option>
+            <option>50+</option>
+
+        </select>
+
+        <label>Gender *</label>
+
+        <select name="gender" required>
+
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Prefer not to say</option>
+
+        </select>
+
+        <label>Occupation *</label>
+
+        <input
+        type="text"
+        name="occupation"
+        required>
+
+        <hr>
+
+        <h3>Lifestyle</h3>
+
+        <label>Favourite Hobby</label>
+
+        <input
+        type="text"
+        name="hobby">
+
+        <label>Sleep Hours</label>
+
+        <input
+        type="number"
+        name="sleep_hours">
+
+        <label>Exercise</label>
+
+        <select name="exercise">
+
+            <option>Daily</option>
+            <option>Sometimes</option>
+            <option>Never</option>
+
+        </select>
+
+        <label>Phone Type *</label>
+
+        <select name="phone_type" required>
+
+            <option value="">Select</option>
+            <option>Android</option>
+            <option>iPhone</option>
+            <option>Other</option>
+
+        </select>
+
+        <hr>
+
+        <h3>Location (Optional)</h3>
+
+        <label>State</label>
+
+        <input
+        type="text"
+        name="state">
+
+        <label>District</label>
+
+        <input
+        type="text"
+        name="district">
+
+        <label>City</label>
+
+        <input
+        type="text"
+        name="city">
+
+        <label>Pincode</label>
+
+        <input
+        type="text"
+        name="pincode">
+
+        <button
+        id="submitBtn"
+        type="submit">
+
+            Submit Survey
+
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+
+function disableButton(){
+
+    const btn=document.getElementById("submitBtn");
+
+    btn.disabled=true;
+
+    btn.innerHTML="Submitting...";
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Thank You</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎉 Thank You</h1>
+
+<p class="subtitle">
+
+Your response has been recorded successfully.
+
+</p>
+
+<hr>
+
+<h2>
+
+Response ID
+
+</h2>
+
+<h1>
+
+#{{ response_id }}
+
+</h1>
+
+<p>
+
+Please keep this ID if you need to refer to your submission later.
+
+</p>
+
+<a href="/">
+
+<button>
+
+Back Home
+
+</button>
+
+</a>
+
+</div>
+
+</body>
+
+</html>

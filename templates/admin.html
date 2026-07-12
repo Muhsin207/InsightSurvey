@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Panel</title>
+</head>
+
+<body>
+
+<h2>Survey Responses</h2>
+
+<a href="/logout">Logout</a>
+
+<hr>
+<a href="/export">
+    <button>Export CSV</button>
+</a>
+
+<hr>
+<div style="margin-bottom:20px;">
+
+    <a href="/export">
+        <button>📥 Export CSV</button>
+    </a>
+
+    <a href="/logout">
+        <button>Logout</button>
+    </a>
+
+</div>
+<table border="1" cellpadding="8">
+
+<tr>
+
+<th>ID</th>
+<th>Age</th>
+<th>Gender</th>
+<th>Occupation</th>
+<th>Hobby</th>
+<th>City</th>
+<th>Pincode</th>
+<th>IP</th>
+
+</tr>
+
+{% for row in responses %}
+
+<tr>
+
+<td>{{ row.id }}</td>
+<td>{{ row.age_group }}</td>
+<td>{{ row.gender }}</td>
+<td>{{ row.occupation }}</td>
+<td>{{ row.hobby }}</td>
+<td>{{ row.city }}</td>
+<td>{{ row.pincode }}</td>
+<td>{{ row.ip_address }}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+
+</html>
