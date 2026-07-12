@@ -41,7 +41,12 @@ def submit():
     city = request.form["city"]
     pincode = request.form["pincode"]
 
-    ip_address = request.remote_addr
+    forwarded_for = request.headers.get("X-Forwarded-For")
+
+    if forwarded_for:
+        ip_address = forwarded_for.split(",")[0].strip()
+    else:
+        ip_address = request.remote_addr
 
     conn = get_connection()
 
